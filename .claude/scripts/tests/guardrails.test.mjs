@@ -40,7 +40,8 @@ function writeReport(dir, value, id = 'a1') {
 
 test('the tracked workspace passes strict validation', () => {
   const dir = workspace();
-  for (const d of ['.claude/skills', 'examples']) cpSync(join(repo, d), join(dir, d), { recursive: true });
+  // A blind copy has no examples/ (see the run sheet), and its tests must still pass.
+  for (const d of ['.claude/skills', 'examples'].filter(d => existsSync(join(repo, d)))) cpSync(join(repo, d), join(dir, d), { recursive: true });
   const r = run('validate.mjs', { cwd: dir, args: ['--strict'] });
   assert.equal(r.status, 0, r.stderr);
   rmSync(dir, { recursive: true });
@@ -59,10 +60,21 @@ test('layout matches data paths and rejects strays', () => {
 test('agents cannot write the guards that bind them', () => {
   const layout = loadLayout(repo);
   // catalog/rules.json decides which clauses a finding may cite and carries the verified flags; package.json: `npm test` is pre-approved, so its scripts are a guard too
-  for (const p of ['.claude/scripts/write-guard.mjs', '.claude/schemas/layout.json', '.claude/schemas/finding.schema.json', '.claude/settings.json', '.claude/settings.local.json', 'catalog/rules.json', 'package.json', 'package-lock.json']) {
+  for (const p of ['.claude/scripts/write-guard.mjs', '.claude/schemas/layout.json', '.claude/schemas/finding.schema.json', '.claude/settings.json', '.claude/settings.local.json', 'catalog/rules.json', 'package.json', 'package-lock.json', '.github/workflows/ci.yml']) {
     assert.equal(matchRule(layout, p), undefined, p);
   }
   assert.ok(matchRule(layout, '.claude/skills/audit/SKILL.md'));
+  assert.ok(matchRule(layout, '.github/ISSUE_TEMPLATE/bug.yml'));
+});
+
+test('Windows path tricks cannot dodge a schema rule', () => {
+  const dir = workspace();
+  const guard = file_path => run('write-guard.mjs', { cwd: dir, input: { tool_name: 'Write', tool_input: { file_path, content: 'x' } } }).status;
+  assert.equal(guard('assessments/a1/report.json'), 0);
+  for (const p of ['assessments/a1/report.json.', 'assessments/a1/report.json ', 'assessments/a1/report.json::$DATA', 'assessments/a1/report.json:x', 'assessments/a1./notes.md']) {
+    assert.equal(guard(p), 2, p);
+  }
+  rmSync(dir, { recursive: true });
 });
 
 test('validator catches schema violations', () => {
@@ -232,6 +244,10 @@ test('SARIF carries located open findings and names what it left out', () => {
   assert.equal(none.status, 1);
   assert.match(none.stderr, /No report found/);
   assert.equal(existsSync(join(dir, 'nobody.sarif')), false);
+  // Without --output the file lands next to the report, inside the layout.
+  assert.equal(run('export-sarif.mjs', { cwd: dir, args: ['--company', 'acme'] }).status, 0);
+  assert.ok(existsSync(join(dir, 'assessments/a1/findings.sarif')));
+  assert.ok(matchRule(loadLayout(repo), 'assessments/a1/findings.sarif'));
   rmSync(dir, { recursive: true });
 });
 
@@ -243,7 +259,7 @@ test('hook commands find the guard, even when the project dir is stale', { skip:
   }).status;
   assert.equal(hook('PreToolUse', repo, repo, 'src/app.js'), 2);
   assert.equal(hook('PreToolUse', repo, repo, 'README.md'), 0);
-  assert.equal(hook('PreToolUse', join(repo, 'examples'), repo, 'src/app.js'), 2, 'after a cd');
+  assert.equal(hook('PreToolUse', join(repo, '.claude/skills'), repo, 'src/app.js'), 2, 'after a cd');
   assert.equal(hook('PreToolUse', repo, '/no/such/dir', 'src/app.js'), 2, 'session moved in from elsewhere');
   assert.equal(hook('PostToolUse', repo, '/no/such/dir', 'README.md'), 0);
   assert.equal(hooks.PreToolUse[0].hooks[0].onFailure, 'block');
