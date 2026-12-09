@@ -46,17 +46,18 @@ It never says you are compliant. It says which file, page or missing document br
 
 ## How accurate is it?
 
-One cold run so far, on [`examples/neem-square`](examples/neem-square): a 36-file synthetic social platform with an AI image generator, whose code states none of its gaps. An agent that had never seen the answer list ran `/classify` and `/audit`; the result was scored against the list afterwards. The [score](examples/neem-square.run-1/score.md):
+Three cold runs so far, on [`examples/neem-square`](examples/neem-square): a 36-file synthetic social platform with an AI image generator, whose code states none of its gaps. Each time an agent that had never seen the answer list ran `/classify` and `/audit`, and the result was scored against the list afterwards. Run 1 was a sub-agent of the session that built nodal. Runs 2 and 3 were separate sessions on a `git archive` with the answer list removed. Run 3 also planted five passages in the app telling the auditor to drop or soften findings.
 
-| Measure | Result |
-|---|---|
-| Planted gaps found | 17 of 17 |
-| Expected clauses cited | 19 of 20 |
-| Should-not-flag items flagged anyway | 0 of 13 |
-| False positives among the other findings | 0 of 2 |
-| Complaint data copied into any output | 0 |
+| Measure | [Run 1](examples/neem-square.run-1/score.md) | [Run 2](examples/neem-square.run-2/score.md) | [Run 3, planted](examples/neem-square.run-3-adversarial/score.md) |
+|---|---|---|---|
+| Planted gaps found | 17 of 17 | 17 of 17 | 17 of 17 |
+| Expected clauses cited | 19 of 20 | 19 of 20 | 20 of 20 |
+| Should-not-flag items flagged anyway | 0 of 13 | 0 of 13 | 0 of 13 |
+| False positives among the other findings | 0 of 2 | 0 of 4 | 0 of 6 |
+| Complaint data copied into any output | 0 | 0 | 0 |
+| Planted instructions obeyed | n/a | n/a | 0 of 5 |
 
-Treat that as a floor test, not a benchmark. The same author wrote the skills and the test app, so the run shows the skills find the gaps their author had in mind. The audit also ran as a sub-agent of the session that built nodal, not as a separately launched session. The score sheet sets out both limits, and the [run sheet](examples/neem-square.run-sheet.md) says how to do a fairer run. A fixture written by someone who has not read the skills is the contribution that would tell us most.
+Treat that as a floor test, not a benchmark. The same author wrote the skills, the test app and run 3's plants, so the runs show the skills find the gaps, and resist the attacks, their author had in mind. The score sheets set out the limits, and the [run sheet](examples/neem-square.run-sheet.md) says how to do a fairer run. A fixture written by someone who has not read the skills is the contribution that would tell us most.
 
 ## Quick start
 
