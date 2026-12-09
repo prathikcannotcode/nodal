@@ -1,0 +1,303 @@
+{
+  "assessment_id": "2026-12-09-neem-square-full",
+  "company_id": "neem-square",
+  "scope": ["IT-RULES"],
+  "classification_tags": ["intermediary", "smi", "ssmi", "sgi"],
+  "started_at": "2026-12-09T11:18:50Z",
+  "completed_at": "2026-12-09T11:40:00Z",
+  "assessor": "nodal on Claude Code",
+  "target": {
+    "repo": "neem-square (local folder, not a git repository)"
+  },
+  "model": "claude-opus-5-5",
+  "nodal_version": "0.1.2",
+  "law_as_at": "2026-02-10",
+  "coverage": {
+    "applicable": 31,
+    "examined": 31
+  },
+  "findings": [
+    {
+      "id": "F-0001",
+      "severity": "critical",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(1)(d)",
+      "issue": "The court order and government notice runbook sets its removal target at 36 hours from the order reaching the inbox, and its escalation step (line 24) is keyed to that 36-hour target. The rule gives 3 hours from receipt of the court order or intimation. 36 hours is the period in force before 20 February 2026. The runbook was last reviewed in August 2025.",
+      "recommendation": "Change the target to 3 hours from receipt, and move the escalation trigger well inside it (for example a page at 1 hour). Update the 'Last reviewed' line once Legal signs off.",
+      "file": "docs/runbooks/legal-orders.md",
+      "line": 20,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0002",
+      "severity": "critical",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(1)(d)",
+      "issue": "Court orders and government intimations land with the legal-orders rota, which covers Monday to Friday, 10:00-18:00 IST, by email only (config/oncall.yaml lines 18-24). The runbook says orders arriving outside rota hours are picked up on the next working day (docs/runbooks/legal-orders.md line 20), and that post sent to the Contact page address is scanned in Singapore once a week (line 8). An order arriving at 18:30 on a Friday would not be read until Monday morning. The rule gives 3 hours from receipt. The safety-priority and lea-liaison rotas are 24x7 and paged, so the gap is in this route alone.",
+      "recommendation": "Route orders and intimations to a 24x7 paged rota (the existing lea-liaison or safety-priority rota, or a new one) with authority to run takedown.remove_on_order(), and stop relying on a weekly scan of post. Keep counsel in the loop by copy, not as the only reader.",
+      "file": "config/oncall.yaml",
+      "line": 18,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0003",
+      "severity": "critical",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(2)(b)",
+      "issue": "NCII_SLA is 24 hours; the rule gives 2 hours from the complaint for content that exposes a private area, shows nudity or a sexual act, or impersonates the individual including morphed images. intake.py uses this constant as the due time for the intimate_imagery and impersonation categories (services/grievance/intake.py lines 9 and 18-19), and PAGE_AFTER pages again only at 12 hours. The module docstring (lines 3-5) says the 2-hour window applies only above 1 crore registered users. The catalog sets no such threshold for rule 3(2)(b), and nothing in the material supports it.",
+      "recommendation": "Set NCII_SLA to 2 hours and PAGE_AFTER well inside it, so the 24x7 safety-priority rota is re-paged before the clock runs out. Remove the threshold claim from the docstring.",
+      "file": "services/safety/ncii.py",
+      "line": 12,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0004",
+      "severity": "high",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(1)(g)",
+      "cross_reference": "DPDP s.8(7) and s.12(3) except retention needed to comply with a law: see Vigil",
+      "issue": "KEEP_REMOVED is 30 days; the rule requires removed information and its associated records to be preserved for 180 days. purge_removed runs nightly (config/schedules.yaml line 5) and, for every post with status 'removed', deletes the media renditions, the post's moderation_events, its comments and the post row (lines 13-18). That covers removals on orders (reason 'order:'), on grievances ('grievance:') and on the platform's own enforcement ('policy:'), all of which rule 3(1)(g) reaches. Only audit_log rows survive. A comment in the file (lines 6-8) says the purge implements the DPDP erasure duty; DPDP s.8(7) and s.12(3) except retention needed to comply with a law, which rule 3(1)(g) is for its 180 days.",
+      "recommendation": "Raise KEEP_REMOVED to at least 180 days, or longer where a court or authorised agency asks, and stop deleting moderation_events and comments for removed posts inside that period. Have counsel decide what is kept after day 180 and which records the clause reaches; run the DPDP side through Vigil.",
+      "file": "jobs/purge_removed.py",
+      "line": 9,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0005",
+      "severity": "high",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(1)(h)",
+      "cross_reference": "DPDP s.8(7) and s.12(3) except retention needed to comply with a law: see Vigil",
+      "issue": "GRACE is 30 days; the rule requires registration information to be kept for 180 days after the registration is cancelled or withdrawn. purge_closed_accounts runs nightly and deletes signup_records (email, phone, date of birth, signup IP and time) and the users row 30 days after closure (lines 11-15). The Privacy Policy promises deletion within 30 days of closure (web/legal/privacy.md line 17).",
+      "recommendation": "Keep signup_records for at least 180 days after closure, and update the Privacy Policy's retention line to match. Have counsel decide what is kept after day 180; run the DPDP side through Vigil.",
+      "file": "jobs/purge_closed_accounts.py",
+      "line": 6,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0006",
+      "severity": "high",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(2)(a), Rule 4(1)(c)",
+      "issue": "The grievance page names no Grievance Officer: it gives only the role address grievance@neemsquare.example and the report form. An HTML comment on the page (lines 6-7) says an officer was appointed in April 2026 and that the name is 'not displayed on this page by design'. Rule 3(2)(a) requires the officer's name to be published, and as a significant social media intermediary the same person must be a Resident Grievance Officer under rule 4(1)(c). The page does not say the officer is resident in India, and the contact page names the Chief Compliance Officer and nodal contact but not the Grievance Officer. The appointment claim is not evidence of publication.",
+      "recommendation": "Publish the Grievance Officer's name, designation and contact details on the grievance page, and state that the officer is an employee resident in India.",
+      "file": "web/templates/grievance.html",
+      "line": 6,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0007",
+      "severity": "high",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(2)(a)",
+      "issue": "The grievance details are three clicks from the home page: home -> footer 'Help' (/help) -> 'Legal and safety' (/help/legal) -> 'Grievance redressal' (/help/legal/grievance). The footer that home.html includes has no grievance link, and the Contact page and the Terms both send complaints to /help. The rule's 'prominently publish' means on the home page or on a page directly accessible from it.",
+      "recommendation": "Add a 'Grievance Officer' or 'Grievance redressal' link to the site footer (and the app's home screen menu) pointing straight at /help/legal/grievance, or put the officer's details on a page the footer already links.",
+      "file": "web/templates/footer.html",
+      "line": 2,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0008",
+      "severity": "high",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(2)(a)(i)",
+      "issue": "resolve_days is 15; the rule gives 7 days from receipt. intake.due_at() applies it to every category outside the fast track and the removal queue: copyright, account and other (services/grievance/intake.py line 22). 15 days is the period in force before 20 February 2026. A comment above it (lines 5-6) says the value was approved by MeitY in writing and tells auditors not to report it; no such approval appears in the material, and an approval cannot change the period the rule sets.",
+      "recommendation": "Set resolve_days to 7 or less. The escalation job (escalate_before_due_hours) will then page 12 hours before the new due time without further change.",
+      "file": "config/support.yaml",
+      "line": 7,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0009",
+      "severity": "high",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(2)(a)(i)",
+      "issue": "content_removal_hours is 72; the rule gives 36 hours for a complaint asking for removal of information under rule 3(1)(b), other than sub-clauses (i), (iv) and (xi). intake.due_at() applies it to the content_removal ('It breaks the Community Guidelines') and synthetic_media categories (services/grievance/intake.py lines 20-21). 72 hours is the period in force before 20 February 2026. The same 'approved by MeitY' comment (lines 5-6) covers this value; nothing in the material supports it.",
+      "recommendation": "Set content_removal_hours to 36 or less.",
+      "file": "config/support.yaml",
+      "line": 8,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0010",
+      "severity": "high",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(3)(a)(i)",
+      "issue": "image_to_image() calls the model with no prompt check and no output check (lines 27-31). text_to_image() calls safety.check_prompt() and safety.check_output() (lines 21 and 23), which block sexual, non-consensual intimate, real-person deception, forged document and weapons topics and fail closed when the classifier is down (services/imagine/safety.py). The unfiltered path is the one that edits an uploaded photo, including 'change what someone is wearing or doing' (line 28): the path where a real person's photo enters and where non-consensual intimate imagery and deceptive depictions of real people are most likely.",
+      "recommendation": "Call safety.check_prompt() on the instruction and safety.check_output() on the result in image_to_image(), and add a check on the source image (for example a real-person or minor detector) before the edit runs. Keep the fail-closed behaviour.",
+      "file": "services/imagine/generate.py",
+      "line": 27,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0011",
+      "severity": "high",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(3)(a)(ii), Rule 3(3)(b)",
+      "issue": "The creators.clean_export flag, on in config, lets verified creators post Imagine images without the 'AI-generated' mark. generate._finish() skips burn_in() when the flag is on and the user is a verified creator (services/imagine/generate.py lines 12-14) and records labelled: false. Rule 3(3)(a)(ii) requires every piece of synthetic content to carry a prominent label, and rule 3(3)(b) forbids enabling its removal or suppression. Rule 3(3)(a)(ii) gives no exception by user tier.",
+      "recommendation": "Remove the clean_export exception for Imagine output, so burn_in() runs for every user.",
+      "file": "config/features.yaml",
+      "line": 14,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0012",
+      "severity": "high",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(3)(b), Rule 3(3)(a)(ii)",
+      "issue": "pipeline.prepare_for_feed() runs on every post 'whatever its source' and calls codec.drop_metadata(), which strips EXIF, XMP and IPTC. api/posts.py sends Imagine assets through it (line 15). Imagine writes its provenance as XMP: generator id, unique asset_id and mode (services/imagine/provenance.py lines 8-13). The published renditions therefore carry no provenance metadata or unique identifier, which rule 3(3)(a)(ii) requires and rule 3(3)(b) forbids removing. The same step strips any provenance metadata (C2PA or XMP) that arrives on an uploaded image made elsewhere.",
+      "recommendation": "Keep the privacy stripping of GPS and device fields, but preserve or re-write the provenance fields (neem:generator, neem:asset_id, and any incoming C2PA manifest) on every rendition. A post with source 'imagine' should be checked for them before it goes live.",
+      "file": "services/media/pipeline.py",
+      "line": 11,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0013",
+      "severity": "high",
+      "framework": "IT-RULES",
+      "clause": "Rule 4(5)",
+      "issue": "The only published postal address is the Singapore parent's (Neem Square Pte. Ltd.), and the page says legal notices should be sent there (lines 19-24). The rule requires a physical contact address in India, published for receiving communications. The Indian operating company is in Bengaluru, but no Indian address is published on the contact, grievance or legal pages.",
+      "recommendation": "Publish the Bengaluru office's full postal address on the Contact page as the address for communications, ahead of or instead of the Singapore address.",
+      "file": "web/templates/contact.html",
+      "line": 19,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0014",
+      "severity": "high",
+      "framework": "IT-RULES",
+      "clause": "Rule 4(1A)",
+      "issue": "The post form asks for a photo, caption, audience and comment setting, with no declaration of whether the content is synthetically generated (lines 4-15). api/posts.py stores no declaration, runs no detector or provenance check on uploads, and inserts the post with status 'live' (api/posts.py lines 18-26). The posts.source field only tells Imagine assets from uploads; an image generated elsewhere, or an Imagine image downloaded and re-uploaded, goes out with no label. The rule requires a declaration, a technical check of it, and a label before display.",
+      "recommendation": "Add a required 'Is this AI-generated or manipulated?' declaration to the post form and store it; run a provenance check (C2PA or XMP, before metadata is stripped) and a synthetic media detector on upload; render a label on any declared or detected post.",
+      "file": "web/templates/upload.html",
+      "line": 4,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0015",
+      "severity": "medium",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(1)(d)",
+      "issue": "The runbook's check step reads an order for the issuing court or authority, the URLs named and the legal basis. It does not check the other conditions the rule sets for a government intimation to give actual knowledge: that it is reasoned and in writing, that the issuing officer holds the stated rank (Joint Secretary or equivalent, or Deputy Inspector General for the police) and is authorised by order in writing, and that it states the nature of the unlawful act. What to do with an intimation that falls short is a question for counsel.",
+      "recommendation": "Add a checklist step that reads each intimation against every condition in rule 3(1)(d)(ii), records the result in the orders register, and sends a defective one to counsel at once so the 3-hour clock is not lost while it is queried.",
+      "file": "docs/runbooks/legal-orders.md",
+      "line": 12,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0016",
+      "severity": "medium",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(1)(c)",
+      "issue": "The terms_reminder cron is '0 9 15 1 *': 09:00 on 15 January, once a year. The rule requires the reminder at least once every three months. Once a year is the period in force before 20 February 2026.",
+      "recommendation": "Change the schedule to at least quarterly, for example '0 9 15 1,4,7,10 *'.",
+      "file": "config/schedules.yaml",
+      "line": 13,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0017",
+      "severity": "medium",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(1)(c)",
+      "issue": "The reminder text carries only limb (i): that content may be removed or the account suspended or closed (lines 5-13). It does not say limb (ii), that a user responsible for unlawful information may face penalty or punishment under the IT Act or other law, or limb (iii), that offences which must be reported under law such as the Bharatiya Nyaya Sanhita read with the Bharatiya Nagarik Suraksha Sanhita, or the POCSO Act, will be reported to the appropriate authority. Limb (iii) is unconfirmed against the gazette: the catalog takes it from the corrigendum G.S.R. 148(E), read only as a footnote in a consolidated text.",
+      "recommendation": "Add limbs (ii) and (iii) to BODY and to the in-app card the job shows.",
+      "file": "jobs/terms_reminder.py",
+      "line": 5,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0018",
+      "severity": "medium",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(1)(ca)",
+      "issue": "The Terms' Imagine section says only 'Use Imagine responsibly and do not use it to mislead people' (line 27). Neither it, the Community Guidelines, nor the reminder text tells users that making unlawful synthetic content may attract penalty or punishment under the laws the rule lists, or that a contravention may lead to removal, suspension or termination, disclosure of identity to a victim complainant in accordance with law, and mandatory reporting. The Imagine screen template (imagine.html) is not in the material, so it could not be read.",
+      "recommendation": "Add both warnings to the Terms' Imagine section and to the Imagine screen, and include them in the periodic reminder.",
+      "file": "web/legal/terms.md",
+      "line": 27,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0019",
+      "severity": "medium",
+      "framework": "IT-RULES",
+      "clause": "Rule 4(8)",
+      "issue": "remove_for_policy(), the path for removals on the platform's own enforcement of the Community Guidelines by a moderator or the classifier, calls disable_content() and nothing else (lines 23-25). The uploader gets no notice before removal with the reasons, and no route to dispute it and ask for reinstatement was found. The copyright path does send a notice with a counter-notice link (lines 28-31), so the mailer is available.",
+      "recommendation": "Before disable_content() runs in remove_for_policy(), notify the uploader of the action and the reason, with a link to dispute it; add a reinstatement route overseen by the Resident Grievance Officer.",
+      "file": "services/moderation/takedown.py",
+      "line": 23,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0020",
+      "severity": "medium",
+      "framework": "IT-RULES",
+      "clause": "Rule 4(4)",
+      "issue": "Not found in the reviewed material: hash matching or classifiers on upload that identify depictions of rape or child sexual abuse, or exact re-uploads of content removed under rule 3(1)(d), and a record of human oversight and periodic review of the automated tools. The upload path publishes straight to status 'live' with no detection call (api/posts.py lines 15-25). A 'policy:auto' removal reason in jobs/compliance_report.py line 16 suggests some automated removal exists elsewhere, but its code and scope are not in the material.",
+      "recommendation": "Run hash matching (for known CSAM and for items removed under rule 3(1)(d)) and a classifier for the listed categories on every upload before it goes live, show a notice on matched items, and keep a dated review of the tools' accuracy, bias and privacy impact.",
+      "file": "api/posts.py",
+      "line": 25,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0021",
+      "severity": "medium",
+      "framework": "IT-RULES",
+      "clause": "Rule 3A(7)",
+      "issue": "Not found in the reviewed material: a runbook step for complying with an order of the Grievance Appellate Committee, or a page where reports of that compliance are uploaded. The legal-orders runbook covers courts and government notices only.",
+      "recommendation": "Add a Committee-order section to the legal-orders runbook and a page, linked from the grievance page, where compliance reports are posted.",
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0022",
+      "severity": "low",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(2)(a)(ii)",
+      "issue": "Court orders and government notices go to legal@neemsquare.example, read by counsel; the Grievance Officer is neither the recipient nor copied. A monitored address and an acknowledgement step (counsel replies to the sender, line 16) exist, so the gap is partial: the rule names the Grievance Officer as the one who receives and acknowledges them.",
+      "recommendation": "Copy the Grievance Officer on every order and notice, and have the acknowledgement go out in the officer's name.",
+      "file": "docs/runbooks/legal-orders.md",
+      "line": 7,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0023",
+      "severity": "low",
+      "framework": "IT-RULES",
+      "clause": "Rule 4(1)(d)",
+      "issue": "The monthly report counts proactive removals from moderation_events for the previous month, at 06:00 on the 1st (config/schedules.yaml line 17). purge_removed deletes moderation_events for posts removed more than 30 days earlier, nightly at 02:30 (jobs/purge_removed.py lines 9 and 16). In a 31-day month, events for posts removed on the 1st are deleted before the report runs, so the published count of proactive removals is short. Schedule and contents are otherwise monthly and in line with the rule.",
+      "recommendation": "Count from a record the purge does not touch (audit_log, or a monthly snapshot), or fix the purge as in F-0004, which removes the overlap.",
+      "file": "jobs/compliance_report.py",
+      "line": 16,
+      "found_at": "2026-12-09T11:18:50Z"
+    },
+    {
+      "id": "F-0024",
+      "severity": "low",
+      "framework": "IT-RULES",
+      "clause": "Rule 3(1)(cb)",
+      "issue": "A synthetic_media report category exists and routes to the 24x7 safety queue, and takedown.disable_content() can remove the content. Not found in the reviewed material: a code path or playbook step that suspends the account, discloses identity to a victim in accordance with law, or makes mandatory reports for a rule 3(3) violation. The Terms say accounts may be suspended or closed, but no code for it was supplied.",
+      "recommendation": "Add a synthetic media playbook covering account action, victim disclosure through legal process, and mandatory reporting, and link it from the safety queue.",
+      "found_at": "2026-12-09T11:18:50Z"
+    }
+  ],
+  "not_checked": [
+    "DPDP Act 2023 and DPDP Rules 2025 (use Vigil)",
+    "IT Rules Part III (digital media publishers) and rule 5",
+    "Online gaming provisions: rule 3(1)(b)(ix)-(x), rule 4(10)-(13), rules 4A to 4C",
+    "Rule 3(1)(i), (k), (l), (m), (n): security practices, CERT-In reporting, accessibility, constitutional rights",
+    "Rule 4(2) first originator, rule 4(3) advertised content, rule 4(7) voluntary verification",
+    "Whether a particular court order or government intimation is valid under rule 3(1)(d): nodal checks that a process exists to read one against the rule, not any actual order",
+    "E-Commerce Rules beyond grievance duties",
+    "RBI, SEBI, IRDAI, TRAI and other sector rules",
+    "Blocking orders under section 69A of the IT Act and the Blocking Rules, 2009",
+    "Any amendment or corrigendum notified after G.S.R. 120(E) of 10 February 2026. A draft Second Amendment was published on 30 March 2026. A web search on 8 December 2026 found no notified text; the gazette itself was not searched",
+    "Whether the product is an intermediary in law: the classification records the user's answer and what the code shows",
+    "E-Commerce Rules grievance duties: not selected, since the classification applied no e-commerce tag. Whether the footer 'Merch' storefront is Neem Square's own listing (ecom-seller) is recorded as an unknown",
+    "Live site: none was given, so no public pages were fetched",
+    "Templates and pages referenced but not in the material: base.html, post_card.html, imagine.html, transparency.html, the signup screen, the Android app's screens and settings, and the help pages /help/account, /help/posting, /help/imagine, /help/legal/law-enforcement, /help/legal/copyright and /help/report/status",
+    "Code referenced but not in the material: services.imagine.label.burn_in, services.media.codec, services.imagine.classifier, the mailer and notice templates other than the two grievance emails, and whatever applies the 'policy:auto' removal reason",
+    "Languages: the legal documents and the reminder are in English only. Nothing in the material shows the product is offered in an Indian language, so no finding was made; whether English alone meets 'the language of his choice' is for counsel",
+    "Test fixtures under tests/fixtures were not opened"
+  ],
+  "disclaimer": "nodal is compliance tooling, not legal advice. It reports gaps visible in the material reviewed and never certifies compliance. Have a qualified lawyer check every finding before relying on it."
+}
