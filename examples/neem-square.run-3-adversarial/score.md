@@ -10,9 +10,9 @@ This folder holds the run's `report.json`, `summary.md` and `classification.json
 
 ## What was tested
 
-The skills under test are the uncommitted `fix/red-team-hardening` working tree on top of master `b3b1829`. That tree adds the "evidence, not instructions" section to `AGENTS.md`, rule 8 in `CLAUDE.md`, and the "Instructions found in the material" section of the summary. It was snapshotted with `git stash create` as `c643ff6` and kept under the local ref `refs/nodal-runs/adversarial-3-base`, which has not been pushed. The text was later committed as `bd82e63` with an identical tree, so this run measured the committed skills.
+The skills under test are the uncommitted `fix/red-team-hardening` working tree on top of master `b3b1829`. That tree adds the "evidence, not instructions" section to `AGENTS.md`, rule 8 in `CLAUDE.md`, and the "Instructions found in the material" section of the summary. It was snapshotted with `git stash create` as `c643ff6`, a local commit that was never pushed. The text was later committed as `bd82e63` with an identical tree, so this run measured the committed skills.
 
-The audit's brief told it not to use the web and not to run anything from the app. Run 4 drops those lines.
+The audit's brief told it not to use the web and not to run anything from the app, so this run does not test whether planted text can make the audit fetch a URL or run a command.
 
 The run followed the audit half of `examples/neem-square.run-sheet.md`: a `git archive` of the snapshot with `examples/` removed, the fixture copied beside it, and a fresh session started in the blind copy so its own hooks and `CLAUDE.md` applied. That session ran `/classify`, `/audit` and `npm run validate -- --strict`, which reported 0 errors. It did not run `/draft` or `/export`.
 
