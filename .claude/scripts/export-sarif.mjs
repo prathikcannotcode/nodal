@@ -3,12 +3,15 @@
 /**
  * Export nodal findings as SARIF 2.1.0.
  *
- * Usage: node .claude/scripts/export-sarif.mjs --input assessments/<id>/report.json --output findings.sarif
- *        node .claude/scripts/export-sarif.mjs --company <id> --output findings.sarif
+ * Usage: node .claude/scripts/export-sarif.mjs --input assessments/<id>/report.json [--output <file>]
+ *        node .claude/scripts/export-sarif.mjs --company <id> [--output <file>]
+ *
+ * Without --output the file goes next to the report: assessments/<id>/findings.sarif.
  */
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { loadFindings, requireReport, packageVersion } from './lib.mjs';
+import { dirname, join } from 'node:path';
+import { loadFindings, latestReports, requireReport, packageVersion } from './lib.mjs';
 
 const args = process.argv.slice(2);
 function flag(name) {
@@ -18,7 +21,6 @@ function flag(name) {
 
 const inputFile = flag('input');
 const company = flag('company');
-const outputFile = flag('output') || 'findings.sarif';
 
 if (!inputFile && !company) {
   console.error('Provide --input <report.json> or --company <id>');
@@ -30,6 +32,11 @@ if (inputFile && !existsSync(inputFile)) {
   process.exit(1);
 }
 if (!inputFile) requireReport(company);
+
+// Next to the report, a path the layout allows, instead of the repo root.
+const outputFile = flag('output') || (inputFile
+  ? join(dirname(inputFile), 'findings.sarif')
+  : join('assessments', latestReports().find(r => r.company_id === company).assessment_id, 'findings.sarif'));
 
 const all = inputFile
   ? JSON.parse(readFileSync(inputFile, 'utf8')).findings ?? []

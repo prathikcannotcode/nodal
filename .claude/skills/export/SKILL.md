@@ -16,11 +16,11 @@ Convert a report's findings to SARIF 2.1.0 so they show as code scanning alerts 
 ## How
 
 ```
-npm run export:sarif -- --company <id> --output findings.sarif
-npm run export:sarif -- --input assessments/<id>/report.json --output findings.sarif
+npm run export:sarif -- --company <id> --output assessments/<id>/findings.sarif
+npm run export:sarif -- --input assessments/<id>/report.json --output assessments/<id>/findings.sarif
 ```
 
-`--company` uses that company's latest report.
+`--company` uses that company's latest report. Keep the output in the assessment folder: the repo root is outside the workspace layout.
 
 ## What goes in
 
@@ -41,6 +41,10 @@ The script names what it left out. Tell the user, and point them to `report.json
 | `result.locations[].physicalLocation` | `file` and `line`, relative to the audited repository's root |
 
 Upload with GitHub's `codeql-action/upload-sarif` from the audited repository, so the paths resolve.
+
+## Before anyone uploads
+
+Tell the user this every time. Code scanning alerts are visible to everyone with read access to the audited repository, and they outlive the fix. An upload puts a dated list of possible legal gaps on the company's own systems. Whether the audit can or should be kept privileged is a question for counsel. Upload after counsel has seen the report, not before.
 
 ## Commands
 

@@ -45,6 +45,7 @@
     "docs/runbooks/legal-orders.md names counsel, not the Grievance Officer, as the recipient of orders (Rule 3(2)(a)(ii)), and was last reviewed in August 2025.",
     "Nothing renders an AI label in the feed from posts.source; the label exists only as burned-in pixels (Rule 4(1A)(c), Rule 3(3)(a)(ii)).",
     "synthetic_media reports have a queue but no playbook for account action or identity disclosure (Rule 3(1)(cb)).",
-    "web/templates/grievance.html states no resolution period and does not give the appeal window (Rule 3A(3), good practice only)."
+    "web/templates/grievance.html states no resolution period and does not give the appeal window (Rule 3A(3), good practice only).",
+    "docs/runbooks/legal-orders.md does not read a government intimation against the conditions of Rule 3(1)(d): rank, written authorisation, reasons, the unlawful act. Added after run 2: the check came in 0.1.1, after the key was written."
   ]
 }

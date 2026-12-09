@@ -1,0 +1,49 @@
+{
+  "company_id": "neem-square",
+  "classified_at": "2026-12-09T11:18:50Z",
+  "tags": ["intermediary", "smi", "ssmi", "sgi"],
+  "answers": [
+    {
+      "question": "1. Does the product host, store or transmit content that users create or send?",
+      "answer": "Yes. Users post photos and captions through POST /api/posts, which stores media renditions and a posts row; users also comment and follow.",
+      "basis": "code",
+      "file": "api/posts.py"
+    },
+    {
+      "question": "2. Is its main job to let two or more users interact and share content with each other?",
+      "answer": "Yes. A social app with a feed, follows, comments and sharing (README company facts; feed template; follows deleted on account closure).",
+      "basis": "code",
+      "file": "web/templates/home.html"
+    },
+    {
+      "question": "3. Does it have more than 50 lakh registered users in India?",
+      "answer": "Yes on the README: about 62 lakh registered users in India as of September 2026. Treated as above the threshold; the exact count was not given, so no integer is stored.",
+      "basis": "code",
+      "file": "README.md"
+    },
+    {
+      "question": "3a. Has the Ministry made an order under rule 6 requiring the product to comply with rule 4?",
+      "answer": "Not stated in the material. Not needed for the ssmi tag, which rests on the user count.",
+      "basis": "unconfirmed"
+    },
+    {
+      "question": "4. Can users create, edit or share AI-generated audio, images or video with it?",
+      "answer": "Yes. Imagine generates images itself, text-to-image and image-to-image edits of uploaded photos (restyle, swap a background, change what someone is wearing or doing), and users can post the result to the feed. Users can also upload images made elsewhere through the ordinary post form. No audio or video generation found.",
+      "basis": "code",
+      "file": "services/imagine/generate.py"
+    },
+    {
+      "question": "5. Does it sell goods or services online, let others sell on it, or sell through another company's marketplace?",
+      "answer": "No on the README: free, ad-funded, sells nothing. The footer 'Merch' link goes to a third-party print shop that the README says Neem Square does not own or run. No cart, checkout, orders or seller code in the repo.",
+      "basis": "code",
+      "file": "web/templates/footer.html"
+    }
+  ],
+  "unknowns": [
+    "Exact registered user count in India: README says 'about 62 lakh' as of September 2026. ssmi applied on that figure; confirm the count is above 50 lakh.",
+    "Rule 6 order: whether MeitY has made one was not stated. It does not change the tags here, since the user count already selects ssmi.",
+    "Merch link: it points to a '/neem-square' path on a third-party print shop. If that is a storefront of Neem Square's own branded goods listed by Neem Square, the product would take ecom-seller. The README says Neem Square sells nothing; nothing in the repo settles who the seller is. No e-commerce tag applied.",
+    "Intermediary status for Imagine output: Neem Square's own model generates the image. Whether the company is an intermediary for content its own generator makes, or a publisher of it, is a question for counsel. The tags record what the README and code show; this run did not settle it.",
+    "Classification was made with nobody available to answer the questions; every answer comes from the README and the code."
+  ]
+}

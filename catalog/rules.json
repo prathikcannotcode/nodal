@@ -37,7 +37,7 @@
       "deadline": "Always",
       "evidence_hints": ["The prohibited content clause in the terms or community guidelines", "Report and moderation flows that act on those categories"],
       "default_severity": "medium", "verified": true, "source_url": "https://egazette.gov.in/WriteReadData/2023/244980.pdf",
-      "note": "Sub-clauses (ix) and (x), and the online game limb of (ii), came from G.S.R. 275(E). Whether later online gaming legislation changed them was not checked. Sub-clause (v) also prints a limb on information that a notified Central Government fact check unit identifies as fake, false or misleading. The Bombay High Court struck that limb down in Kunal Kamra v. Union of India (September 2024); the Union's appeal is before the Supreme Court, which refused a stay. That status comes from court reporting, not from the orders. The obligation above leaves the limb out for that reason."
+      "note": "Sub-clauses (ix) and (x), and the online game limb of (ii), came from G.S.R. 275(E). Whether later online gaming legislation changed them was not checked. Sub-clause (v) also prints a limb on information that a notified Central Government fact check unit identifies as fake, false or misleading. The Bombay High Court struck that limb down in Kunal Kamra v. Union of India (September 2024); the Union's appeal is pending before the Supreme Court, which issued notice on 10 March 2026 and placed it before a three-judge bench. That status comes from court reporting, not from the orders. The obligation above leaves the limb out for that reason."
     },
     {
       "id": "IT-3-1-c", "instrument": "IT-RULES", "clause": "Rule 3(1)(c)", "applies_to": ["intermediary"],
