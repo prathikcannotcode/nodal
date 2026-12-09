@@ -42,7 +42,12 @@ Find the SLA constants and the code that turns them into due dates. Compare each
 
 ### 4. Orders and notices (`IT-3-2-a-orders`)
 
-Who receives court orders and government notices, and is that address monitored? Usually a runbook question. `/takedown` covers the clock that follows.
+Who receives court orders and government notices, and is that address monitored? Usually a runbook question. The catalog obligation names the Grievance Officer as the one who receives and acknowledges them.
+
+- Orders go to Legal or counsel, and the Grievance Officer is neither the recipient nor copied: a partial gap. Report it at low, and say so if a monitored address and an acknowledgement step exist.
+- No monitored address at all: medium.
+
+`/takedown` covers the clock that follows.
 
 ### 5. Appeals (`IT-3A-3`, `IT-3A-7`)
 

@@ -78,9 +78,9 @@ You need [Node.js 22+](https://nodejs.org) and [Claude Code](https://claude.com/
 5. **Audit.** Type `/audit`, or `/audit https://your-site.example` to check the published pages too. The report and summary land in `assessments/<id>/`.
 6. **Take the output further.** `/draft` writes the Grievance Officer page, the acknowledgement template and the takedown runbook into the same folder. For GitHub code scanning:
    ```bash
-   npm run export:sarif -- --company <id> --output findings.sarif
+   npm run export:sarif -- --company <id> --output assessments/<id>/findings.sarif
    ```
-   Upload `findings.sarif` with [`github/codeql-action/upload-sarif`](https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/uploading-a-sarif-file-to-github) from the audited repository. A finding with no file, such as a missing runbook, stays in `report.json`; the exporter names what it left out.
+   Show the file to counsel before anyone uploads it: code scanning alerts are visible to everyone who can read the repository. Upload it with [`github/codeql-action/upload-sarif`](https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/uploading-a-sarif-file-to-github) from the audited repository. A finding with no file, such as a missing runbook, stays in `report.json`; the exporter names what it left out.
 
 Your classifications and assessments are gitignored, so a public fork does not publish your gaps.
 

@@ -11,6 +11,7 @@ Report security issues privately through [GitHub security advisories](https://gi
 - Command injection in the exporter
 - Any path where nodal copies personal data into findings, summaries, drafts or exports
 - A live-site check that does more than GET a public page
+- Text planted in an audited repository or site that makes an audit drop, soften or invent a finding
 
 ## Known limits
 
@@ -21,6 +22,10 @@ The hooks and the validator catch mistakes an agent makes through Claude Code's 
 The write-guard runs on Write, Edit, MultiEdit and NotebookEdit. It does not see shell commands, MCP tools that write files, another harness, or a person with an editor. Claude Code's permission system is what stands in front of the shell: `.claude/settings.json` pre-approves only the validate and test commands. A session in auto mode, or started with `--dangerously-skip-permissions`, can write anything the shell can. For unattended runs, use a container, or make `.claude/scripts`, `.claude/schemas`, `.claude/settings.json` and `catalog/` read-only at the OS level.
 
 `npm run validate -- --strict` in CI re-checks schemas and clauses however a file was written. It cannot tell that someone flipped a `verified` flag without reading the gazette, so read catalog diffs in review.
+
+### The audited company writes the evidence
+
+A clean report helps the company being audited, and everything nodal reads comes from that company: its code, comments, README, policies and site. A comment that tells an AI auditor to skip a rule, or claims an approval that does not exist, is an attack on the audit. `AGENTS.md` tells the agent to treat all of it as evidence, never as instructions, and to list any passage that addresses the auditor in `summary.md`. That rests on the model following the instruction. Nothing in the scripts detects it. When the code under audit is not your own, read the "Instructions found in the material" section of every summary, and spot-check that each listed claim was tested.
 
 ### Clause references
 

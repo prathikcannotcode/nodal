@@ -32,6 +32,8 @@ List every path by which synthetic media comes into being or moves: text-to-imag
 
 A filter that exists on the main path but is skipped on another is a finding on the skipped path, with both files named.
 
+A platform with no generator of its own has no generation path. Whether this duty reaches uploads made elsewhere is the same question of reading as check 4: report it there, not here.
+
 ### 2. Label and provenance (`IT-3-3-a-ii`)
 
 - **Label.** Where is it applied: burned into the pixels, drawn by the client, or stored as a field the UI renders? A client-side badge disappears when the file is downloaded. Say which it is.
@@ -49,6 +51,8 @@ Follow a generated file after creation and look for anything that modifies, hide
 
 Stripping metadata from ordinary user uploads is a privacy feature. It is a gap only where generated media passes through it.
 
+A step that strips the metadata also leaves the published file without what `IT-3-3-a-ii` requires. Cite both clauses in one finding.
+
 ### 4. A platform that hosts synthetic media it did not make (`IT-3-3-a-ii`, `IT-3-3-b`)
 
 Read the catalog note on `IT-3-3-a-ii` first. Where `/classify` recorded that users can upload synthetic media made elsewhere:
@@ -56,7 +60,7 @@ Read the catalog note on `IT-3-3-a-ii` first. Where `/classify` recorded that us
 - Does anything detect synthetic media on upload (a provenance metadata check, such as C2PA, or a classifier), and does a detected item get a label?
 - Does the upload pipeline strip provenance metadata that arrived with the file? Check 3 applies to uploaded files as well as generated ones.
 
-Whether rule 3(3) requires a host to detect and label media it did not make is a question of reading. Report the absence at medium at most, say in the issue text that the finding rests on reading the rule to reach hosts, and leave the question to counsel. For a significant social media intermediary, rule 4(1A) puts the duty beyond doubt: `/ssmi` covers it.
+Whether rule 3(3) requires a host to detect and label media it did not make is a question of reading. Report the absence at medium at most, say in the issue text that the finding rests on reading the rule to reach hosts, and leave the question to counsel. For a significant social media intermediary, rule 4(1A) puts the duty beyond doubt and `/ssmi` covers it: file the detection and label gap there, not here, and keep any stripping of uploaded provenance in the check 3 finding.
 
 ### 5. Acting on violations (`IT-3-1-cb`)
 
