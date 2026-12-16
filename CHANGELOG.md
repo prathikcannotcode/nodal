@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Guardrails
+- The personal-data filter catches +91 mobiles split 5+5, such as `+91 98765 43210`, and PAN in lower case. Both passed before. Vigil fixed this in 0.4.0; nodal kept the old patterns.
+
 ## 0.1.3 (9 December 2026)
 
 ### Examples
