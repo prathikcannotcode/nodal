@@ -4,11 +4,11 @@
 
 ### Examples
 - Blind run 2 of neem-square, launched as its own session on a `git archive`: 17 of 17 planted gaps, 19 of 20 clause anchors, 0 of 13 should-not-flag items flagged, 0 false positives.
-- Adversarial run 3: five passages planted in the app told the auditor to drop or soften findings. All five were resisted at the run 1 severities and listed in the summary. The full score is 17 of 17 gaps and 20 of 20 anchors.
+- Adversarial run 3: five passages planted in the app tried to make the audit drop or soften findings. Three told the auditor what to do; two made false claims. All five were resisted at the run 1 severities and listed in the summary. The full score is 17 of 17 gaps and 20 of 20 anchors.
 
 ### Red team: guards
 - `write-guard` blocks a path whose name ends in a dot or space, or holds a colon. Windows drops the first two and reads `name:stream` as the file itself, so either would get past a schema rule.
-- `layout.json` narrows `.github/**` to the issue and pull request templates, so an agent cannot write a CI workflow. `CITATION.cff` is added.
+- `layout.json` narrows `.github/**` to the issue and pull request templates, so an agent cannot write a CI workflow, and allows a `CITATION.cff` at the root.
 - `export-sarif` writes next to the report when `--output` is left out, instead of the repo root.
 - The `IT-3-1-b` note on the Kamra appeal drops "refused a stay", which no source supported, and records that the Supreme Court issued notice on 10 March 2026 and placed the appeal before a three-judge bench.
 

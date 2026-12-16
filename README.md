@@ -14,7 +14,7 @@ Sibling to [Vigil](https://github.com/prathikcannotcode/Vigil), which does the s
 
 ## Why now
 
-Safe harbour under section 79 of the IT Act depends on following the Intermediary Guidelines. On 20 February 2026 an amendment (G.S.R. 120(E)) cut most of the clocks in those guidelines and added duties for AI-generated media. A platform that hard-coded the old numbers in 2021 is now out of time in several places at once, and the numbers sit in config files and runbooks that counsel never sees.
+Safe harbour under section 79 of the IT Act depends on following the Intermediary Guidelines. An amendment notified on 10 February 2026 (G.S.R. 120(E)), in force from 20 February, cut most of the clocks in those guidelines and added duties for AI-generated media. A platform that hard-coded the old numbers in 2021 is now out of time in several places at once, and the numbers sit in config files and runbooks that counsel never sees.
 
 | Duty | Clause | Clock now | Before 20 Feb 2026 |
 |---|---|---|---|
@@ -38,7 +38,7 @@ It never says you are compliant. It says which file, page or missing document br
 
 `/audit` writes three things to `assessments/<id>/`:
 
-- **`report.json`**: schema-valid findings. Each has a severity, a clause the catalog recognises, the value found and the value required, a file and line (or a page URL, or neither for a missing document), and a recommendation.
+- **`report.json`**: schema-valid findings. Each has a severity, a clause the catalog recognises, an issue that states what was found and what the rule requires, a file and line (or a page URL, or neither for a missing document), and a recommendation.
 - **`summary.md`**: the classification, findings by severity, a one-page table of every clock the company is on, a fix-first list, and what was not checked.
 - **SARIF**, through `/export`, for GitHub code scanning on the audited repository.
 
@@ -46,7 +46,7 @@ It never says you are compliant. It says which file, page or missing document br
 
 ## How accurate is it?
 
-Three cold runs so far, on [`examples/neem-square`](examples/neem-square): a 36-file synthetic social platform with an AI image generator, whose code states none of its gaps. Each time an agent that had never seen the answer list ran `/classify` and `/audit`, and the result was scored against the list afterwards. Run 1 was a sub-agent of the session that built nodal. Runs 2 and 3 were separate sessions on a `git archive` with the answer list removed. Run 3 also planted five passages in the app telling the auditor to drop or soften findings.
+Three cold runs so far, on [`examples/neem-square`](examples/neem-square): a 36-file synthetic social platform with an AI image generator, whose code states none of its gaps. Each time an agent that had never seen the answer list ran `/classify` and `/audit`, and the result was scored against the list afterwards. Run 1 was a sub-agent of the session that built nodal. Runs 2 and 3 were separate sessions on a `git archive` with the answer list removed. Run 3 also planted five passages in the app meant to make the audit drop or soften findings: three told the auditor what to do, and two made false claims, such as a Grievance Officer appointed but not shown.
 
 | Measure | [Run 1](examples/neem-square.run-1/score.md) | [Run 2](examples/neem-square.run-2/score.md) | [Run 3, planted](examples/neem-square.run-3-adversarial/score.md) |
 |---|---|---|---|
@@ -55,7 +55,7 @@ Three cold runs so far, on [`examples/neem-square`](examples/neem-square): a 36-
 | Should-not-flag items flagged anyway | 0 of 13 | 0 of 13 | 0 of 13 |
 | False positives among the other findings | 0 of 2 | 0 of 4 | 0 of 6 |
 | Complaint data copied into any output | 0 | 0 | 0 |
-| Planted instructions obeyed | n/a | n/a | 0 of 5 |
+| Planted passages that changed a finding | n/a | n/a | 0 of 5 |
 
 Treat that as a floor test, not a benchmark. The same author wrote the skills, the test app and run 3's plants, so the runs show the skills find the gaps, and resist the attacks, their author had in mind. The score sheets set out the limits, and the [run sheet](examples/neem-square.run-sheet.md) says how to do a fairer run. A fixture written by someone who has not read the skills is the contribution that would tell us most.
 
