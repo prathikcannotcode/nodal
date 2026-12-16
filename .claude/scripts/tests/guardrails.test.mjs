@@ -174,6 +174,10 @@ test('write-guard keeps identifiers out of company and assessment data', () => {
   assert.equal(guard(summary, 'Complainant Aadhaar 9999 7165 8847 in the ticket'), 2); // synthetic: a UIDAI test number
   assert.equal(guard(summary, 'PAN ABCPE1234F in the ticket'), 2);
   assert.equal(guard(summary, 'complainant mobile +91 9000000000'), 2);
+  assert.equal(guard(summary, 'complainant mobile +91 90000 00000'), 2);
+  assert.equal(guard(summary, 'complainant mobile +91-90000-00000'), 2);
+  assert.equal(guard(summary, 'pan abcpe1234f in the ticket'), 2);
+  assert.equal(guard(summary, 'Mumbai office +91 22 2345 6789'), 0, 'a landline is not a mobile number');
   assert.equal(guard(summary, 'The Grievance Officer is named on web/templates/grievance.html'), 0);
   assert.equal(guard('docs/guide.md', 'PAN format example ABCPE1234F'), 0, 'documentation is out of scope');
   rmSync(dir, { recursive: true });
